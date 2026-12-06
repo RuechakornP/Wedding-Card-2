@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boom & Proud — Wedding Invitation | 14 Jan 2027</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cormorant Garamond, Playfair Display & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            50: '#FFFDF9',
+                            100: '#FAF6F0',
+                            200: '#EDE4D3',
+                            300: '#E2D6C0',
+                            400: '#D4C3A3',
+                        },
+                        brown: {
+                            600: '#6D4C41',
+                            700: '#5D4037',
+                            800: '#4A3525',
+                            900: '#3E2723',
+                        },
+                        gold: {
+                            light: '#F5EFE6',
+                            accent: '#D4AF37',
+                            muted: '#B89F8D',
+                        },
+                        sage: {
+                            400: '#9BA88D',
+                            500: '#7D8C6E',
+                        }
+                    },
+                    fontFamily: {
+                        serifEn: ['"Cormorant Garamond"', '"Playfair Display"', 'serif'],
+                        sansTh: ['"Prompt"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF6F0;
+            color: #3E2723;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Subtle Linen & Paper Texture */
+        .paper-texture {
+            background-color: #FAF6F0;
+            background-image: 
+                radial-gradient(rgba(62, 39, 35, 0.045) 1px, transparent 0),
+                radial-gradient(rgba(184, 159, 141, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        /* =========================================================
+           1. FULLSCREEN CENTERED ENVELOPE OVERLAY
+           ========================================================= */
+        #envelope-overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #FAF6F0;
+            z-index: 9999;
+            padding: 1.5rem;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #envelope-overlay.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope-stage {
+            perspective: 1200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .envelope-box {
+            position: relative;
+            width: 340px;
+            max-width: 90vw;
+            height: 230px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 10px;
+            box-shadow: 0 22px 45px -12px rgba(62, 39, 35, 0.22);
+        }
+
+        .envelope-box:hover:not(.is-open) {
+            transform: translateY(-5px);
+        }
+
+        .envelope-box * {
+            pointer-events: none;
+        }
+
+        .env-back {
+            position: absolute;
+            inset: 0;
+            background-color: #5D4037;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        .env-card {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 14px;
+            bottom: 14px;
+            background-color: #FFFDF9;
+            border: 1px solid #E2D6C0;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem;
+            z-index: 2;
+            box-shadow: 0 4px 12px rgba(62, 39, 35, 0.08);
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+        }
+
+        .env-pocket {
+            position: absolute;
+            inset: 0;
+            background-color: #4A3525;
+            clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+            border-radius: 10px;
+            z-index: 3;
+        }
+
+        .env-pocket-bottom {
+            position: absolute;
+            inset: 0;
+            background-color: #3a2d22;
+            clip-path: polygon(0 100%, 50% 52%, 100% 100%);
+            border-radius: 0 0 10px 10px;
+            z-index: 4;
+        }
+
+        .env-flap {
+            position: absolute;
+            inset: 0;
+            background-color: #543f2e;
+            clip-path: polygon(0 0, 50% 58%, 100% 0);
+            border-radius: 10px 10px 0 0;
+            transform-origin: top center;
+            z-index: 5;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.05s linear 0.32s;
+            filter: drop-shadow(0 4px 6px rgba(62, 39, 35, 0.12));
+        }
+
+        .wax-seal-btn {
+            position: absolute;
+            top: 56%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 76px;
+            height: 76px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 35%, #FFFDF9, #FAF6F0 70%, #E2D6C0 100%);
+            border: 1px solid #efebe0;
+            box-shadow: 0 8px 20px rgba(56, 38, 25, 0.35), inset 0 0 0 3px #4A3525, inset 0 0 0 4px rgba(245, 239, 230, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 6;
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+
+        .envelope-box:hover:not(.is-open) .wax-seal-btn {
+            transform: translate(-50%, -50%) scale(1.07);
+        }
+
+        .envelope-box.is-open .wax-seal-btn {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.75);
+        }
+
+        .envelope-box.is-open .env-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-box.is-open .env-card {
+            transform: translateY(-95px);
+        }
+
+        @keyframes pulseRing {
+            0%, 100% { box-shadow: 0 8px 20px rgba(56, 38, 25, 0.35), 0 0 0 0 rgba(212, 175, 55, 0.45), inset 0 0 0 3px #4A3525, inset 0 0 0 4px rgba(245, 239, 230, 0.55); }
+            50% { box-shadow: 0 8px 20px rgba(56, 38, 25, 0.35), 0 0 0 12px rgba(212, 175, 55, 0), inset 0 0 0 3px #4A3525, inset 0 0 0 4px rgba(245, 239, 230, 0.55); }
+        }
+
+        .wax-seal-pulse {
+            animation: pulseRing 2.6s infinite;
+        }
+
+        /* =========================================================
+           2. BOTANICAL FLORAL ANIMATIONS & FALLING PETALS SHOWER
+           ========================================================= */
+        @keyframes gentleSway {
+            0%, 100% { transform: rotate(0deg) translateY(0px); }
+            50% { transform: rotate(2.5deg) translateY(-3px); }
+        }
+
+        @keyframes gentleSwayReverse {
+            0%, 100% { transform: rotate(0deg) translateY(0px); }
+            50% { transform: rotate(-2.5deg) translateY(-3px); }
+        }
+
+        @keyframes floatPetal {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(4deg); }
+        }
+
+        .botanical-sway {
+            animation: gentleSway 7s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .botanical-sway-rev {
+            animation: gentleSwayReverse 8s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .botanical-float {
+            animation: floatPetal 6s ease-in-out infinite;
+        }
+
+        .floral-bloom {
+            opacity: 0;
+            transform: scale(0.88);
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .ecard-revealed .floral-bloom {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #petal-shower-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            overflow: hidden;
+        }
+
+        .falling-floral-item {
+            position: absolute;
+            top: -50px;
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation-name: floralFallDown;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+
+        .falling-floral-inner {
+            will-change: transform;
+            animation-name: floralSwaySpin;
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+            animation-direction: alternate;
+        }
+
+        @keyframes floralFallDown {
+            0% { transform: translateY(0vh); opacity: 0; }
+            12% { opacity: 0.92; }
+            82% { opacity: 0.85; }
+            100% { transform: translateY(112vh); opacity: 0; }
+        }
+
+        @keyframes floralSwaySpin {
+            0% { transform: translateX(calc(var(--sway-amt) * -1)) rotate(calc(var(--rot-start) * 1deg)); }
+            100% { transform: translateX(var(--sway-amt)) rotate(calc(var(--rot-end) * 1deg)); }
+        }
+
+        .reveal-section {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="paper-texture antialiased selection:bg-brown-800 selection:text-cream-100">
+
+    <div id="petal-shower-container" aria-hidden="true"></div>
+
+    <!-- SHARED SVG BOTANICAL DEFINITIONS -->
+    <svg width="0" height="0" class="hidden" aria-hidden="true">
+        <defs>
+            <radialGradient id="cottonPuff" cx="38%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="62%" stop-color="#F7F1E5"/>
+                <stop offset="100%" stop-color="#E4D6C1"/>
+            </radialGradient>
+            <linearGradient id="coneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#A67649"/>
+                <stop offset="50%" stop-color="#855832"/>
+                <stop offset="100%" stop-color="#5C3A1E"/>
+            </linearGradient>
+            <linearGradient id="sageLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#AAB69B"/>
+                <stop offset="100%" stop-color="#7D8B6F"/>
+            </linearGradient>
+            <g id="cotton-flower">
+                <path d="M0 10 C-12 18 -24 14 -26 6 C-18 8 -10 6 -4 2 Z" fill="#6E4B32"/>
+                <path d="M0 10 C12 18 24 14 26 6 C18 8 10 6 4 2 Z" fill="#5D3D27"/>
+                <path d="M-2 12 C-8 24 -2 30 0 32 C2 30 8 24 2 12 Z" fill="#4E321F"/>
+                <path d="M-16 -2 C-24 -8 -22 -18 -14 -20 C-14 -12 -10 -6 -4 -2 Z" fill="#7A553A"/>
+                <path d="M16 -2 C24 -8 22 -18 14 -20 C14 -12 10 -6 4 -2 Z" fill="#6B4830"/>
+                <circle cx="0" cy="-12" r="12.5" fill="url(#cottonPuff)" stroke="#DFD2BE" stroke-width="0.6"/>
+                <circle cx="-11.5" cy="-1" r="12" fill="url(#cottonPuff)" stroke="#DFD2BE" stroke-width="0.6"/>
+                <circle cx="11.5" cy="-1" r="12" fill="url(#cottonPuff)" stroke="#DFD2BE" stroke-width="0.6"/>
+                <circle cx="0" cy="6" r="11.5" fill="url(#cottonPuff)" stroke="#DFD2BE" stroke-width="0.6"/>
+                <path d="M-4 -3 Q0 1 4 -3 M0 -8 L0 2" stroke="#CBBBA3" stroke-width="0.9" stroke-linecap="round" fill="none" opacity="0.65"/>
+            </g>
+            <g id="pine-cone">
+                <ellipse cx="0" cy="0" rx="8.5" ry="14" fill="url(#coneGrad)"/>
+                <path d="M-6 -8 Q0 -4 6 -8 M-7.5 -3 Q0 2 7.5 -3 M-7.5 3 Q0 8 7.5 3 M-5.5 8.5 Q0 12.5 5.5 8.5" stroke="#4A2D16" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+            </g>
+            <g id="gypsophila-spray">
+                <path d="M0 45 Q-2 22 -14 6 M0 45 Q4 24 16 8 M-4 28 Q-14 22 -22 18 M3 25 Q12 18 20 22 M0 32 L0 2" stroke="#8E967E" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+                <g fill="#FFFDF9" stroke="#C8C1B4" stroke-width="0.6">
+                    <circle cx="-14" cy="6" r="3.4"/><circle cx="16" cy="8" r="3.2"/><circle cx="-22" cy="18" r="3"/><circle cx="20" cy="22" r="2.8"/><circle cx="0" cy="2" r="3.5"/>
+                </g>
+            </g>
+            <g id="sage-foliage">
+                <path d="M0 55 Q-4 28 6 0" stroke="#8C997E" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+                <path d="M-1 42 Q-14 36 -20 28 Q-10 33 -1 39 Z" fill="url(#sageLeaf)"/>
+            </g>
+            <g id="bouquet-main">
+                <use href="#sage-foliage" transform="translate(55, 65) rotate(-28) scale(1.15)"/>
+                <use href="#gypsophila-spray" transform="translate(65, 58) rotate(-18) scale(1.25)"/>
+                <use href="#cotton-flower" transform="translate(52, 74) rotate(-14) scale(0.95)"/>
+            </g>
+            <g id="bouquet-accent">
+                <use href="#sage-foliage" transform="translate(40, 45) rotate(-20) scale(0.85)"/>
+                <use href="#cotton-flower" transform="translate(48, 48) rotate(14) scale(0.78)"/>
+            </g>
+            <g id="single-cotton-accent">
+                <path d="M0 10 Q4 22 10 30" stroke="#7D5A3C" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                <use href="#cotton-flower" transform="scale(0.62)"/>
+            </g>
+        </defs>
+    </svg>
+
+    <!-- 1. ENVELOPE OPENING OVERLAY -->
+    <div id="envelope-overlay">
+        <svg class="w-24 h-24 mb-2 opacity-80 botanical-sway" viewBox="0 0 135 135" fill="none">
+            <use href="#bouquet-main"/>
+        </svg>
+        <div class="mb-6 text-center">
+            <p class="font-serifEn text-xs uppercase tracking-[0.35em] text-brown-600 mb-1.5">Wedding Invitation</p>
+            <h2 class="font-serifEn text-2xl sm:text-3xl text-brown-900 italic">Boom &amp; Proud</h2>
+        </div>
+        <div class="envelope-stage">
+            <div id="envelope-box" class="envelope-box" role="button" tabindex="0" onclick="openEnvelope()">
+                <div class="env-back"></div>
+                <div class="env-card">
+                    <span class="font-serifEn text-[10px] uppercase tracking-[0.28em] text-brown-600 mb-1">Save The Date</span>
+                    <h3 class="font-serifEn text-2xl font-medium text-brown-900 tracking-wide">Boom &amp; Proud</h3>
+                    <div class="w-9 h-[1px] bg-gold-muted my-2"></div>
+                    <p class="text-xs text-brown-600">14 มกราคม 2027 • 11.30 น.</p>
+                </div>
+                <div class="env-pocket"></div>
+                <div class="env-pocket-bottom"></div>
+                <div class="env-flap"></div>
+                <div class="wax-seal-btn wax-seal-pulse overflow-hidden">
+                    <img src="https://raw.githubusercontent.com/RuechakornP/images/refs/heads/main/LOGO2.png" alt="Wax Seal Logo" class="w-16 h-16 object-contain">
+                </div>
+            </div>
+        </div>
+        <div class="mt-8 text-center">
+            <button type="button" onclick="openEnvelope()" class="inline-flex flex-col items-center gap-1.5 text-brown-700 hover:text-brown-900 transition-colors">
+                <span class="text-sm font-normal tracking-wide">แตะที่ตราประทับเพื่อเปิดการ์ดเชิญ</span>
+                <span class="font-serifEn text-[11px] uppercase tracking-[0.25em] text-brown-600">Tap to Open</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. MAIN INVITATION CONTENT -->
+    <main id="main-ecard" class="min-h-screen max-w-lg sm:max-w-xl mx-auto px-3 sm:px-6 py-6 sm:py-10 opacity-0 transition-opacity duration-1000">
+        
+        <div class="relative bg-cream-50 border border-cream-300 rounded-3xl shadow-[0_20px_50px_-15px_rgba(62,39,35,0.1)] overflow-hidden">
+            
+            <!-- TOP BAR -->
+            <div class="flex items-center justify-between px-4 sm:px-8 pt-5 pb-2 relative z-20 gap-2">
+                <span class="font-serifEn text-xs tracking-[0.25em] uppercase text-brown-700 bg-cream-50/85 backdrop-blur-[2px] px-3 py-1 rounded-full">
+                    14 . 01 . 2027
+                </span>
+                <div class="flex items-center gap-2">
+			<button type="button" onclick="triggerFloralShower()" class="inline-flex items-center gap-1 text-brown-700 hover:text-brown-900 bg-cream-100/95 px-2.5 py-1.5 rounded-full shadow-xs transition-colors" style="font-size: 10px;">
+    		<span>โปรยดอกไม้</span>
+		</button>
+                    <button type="button" onclick="replayEnvelope()" class="inline-flex items-center gap-1 text-brown-700 hover:text-brown-900 bg-cream-100/95 px-3.5 py-1.5 rounded-full shadow-xs transition-colors" style="font-size: 10px;">
+                        <span>เปิดซองอีกครั้ง</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- HERO SECTION: LOGO & NAMES -->
+            <section class="px-4 sm:px-10 pt-6 pb-10 text-center reveal-section relative z-20">
+                
+                <!-- LOGO BP (เพิ่มขนาดให้ใหญ่เต็มวงกลมสวยงามบนมือถือ) -->
+                <div class="mb-6 flex justify-center">
+                    <div class="relative w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center">
+                        <div class="relative w-full h-full rounded-full border border-cream-300/90 bg-cream-50/85 backdrop-blur-[3px] overflow-hidden flex items-center justify-center shadow-sm">
+                            <img id="couple-logo-img"
+                                 src="https://raw.githubusercontent.com/RuechakornP/images/refs/heads/main/LOGO2.png"
+				alt="Boom & Proud Monogram Logo"
+         			style="display:none"
+         			class="w-full h-full object-contain rounded-full scale-125 sm:scale-135 translate-y-2"
+         			onload="this.style.display='block'; document.getElementById('default-bp-svg').style.display='none';"
+         			onerror="this.style.display='none'; document.getElementById('default-bp-svg').style.display='flex';" />
+                        </div>
+                    </div>
+                </div>
+
+                <p class="font-serifEn text-xs sm:text-xs uppercase tracking-[0.35em] text-brown-600 mb-2">
+                    Together With Their Families
+                </p>
+
+                <h1 class="font-serifEn text-4xl sm:text-6xl font-normal text-brown-900 tracking-wide leading-tight">
+                    Boom <span class="font-serifEn italic text-2xl sm:text-4xl text-gold-muted mx-1">&amp;</span> Proud
+                </h1>
+
+                <div class="flex items-center justify-center gap-3 my-5">
+                    <span class="h-[1px] w-12 bg-cream-300"></span>
+                    <svg viewBox="-20 -20 40 40" class="w-4 h-4"><use href="#cotton-flower" transform="scale(0.55)"/></svg>
+                    <span class="h-[1px] w-12 bg-cream-300"></span>
+                </div>
+
+                <p class="text-sm sm:text-base text-brown-900 leading-relaxed max-w-xs sm:max-w-md mx-auto font-normal">
+                    ขอเชิญท่านมาร่วมรับประทานอาหาร <br> และเป็นส่วนหนึ่งของความทรงจำดี ๆ ร่วมกัน
+
+                </p>
+                <p class="font-serifEn italic text-xs sm:text-base text-brown-600 mt-2">
+                    We would love for you to join us <br> for a special lunch and share a beautiful memory together.
+                </p>
+            </section>
+
+            <div class="border-t border-cream-200 mx-6 sm:mx-12"></div>
+
+            <!-- COUNTDOWN TIMER -->
+            <section class="px-4 sm:px-10 py-8 text-center reveal-section relative z-20">
+                <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1">Counting Down To Our Day</p>
+                <h2 class="text-lg sm:text-2xl text-brown-900 font-medium mb-5">นับถอยหลังสู่วันสำคัญ</h2>
+
+                <div class="grid grid-cols-4 gap-2 max-w-sm mx-auto">
+                    <div class="bg-cream-100/95 border border-cream-300 rounded-2xl py-3 px-1 shadow-sm">
+                        <span id="cd-days" class="block font-serifEn text-xl sm:text-3xl font-semibold text-brown-900">00</span>
+                        <span class="block text-[10px] sm:text-xs text-brown-600 mt-1">วัน</span>
+                    </div>
+                    <div class="bg-cream-100/95 border border-cream-300 rounded-2xl py-3 px-1 shadow-sm">
+                        <span id="cd-hours" class="block font-serifEn text-xl sm:text-3xl font-semibold text-brown-900">00</span>
+                        <span class="block text-[10px] sm:text-xs text-brown-600 mt-1">ชั่วโมง</span>
+                    </div>
+                    <div class="bg-cream-100/95 border border-cream-300 rounded-2xl py-3 px-1 shadow-sm">
+                        <span id="cd-minutes" class="block font-serifEn text-xl sm:text-3xl font-semibold text-brown-900">00</span>
+                        <span class="block text-[10px] sm:text-xs text-brown-600 mt-1">นาที</span>
+                    </div>
+                    <div class="bg-cream-100/95 border border-cream-300 rounded-2xl py-3 px-1 shadow-sm">
+                        <span id="cd-seconds" class="block font-serifEn text-xl sm:text-3xl font-semibold text-brown-900">00</span>
+                        <span class="block text-[10px] sm:text-xs text-brown-600 mt-1">วินาที</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="border-t border-cream-200 mx-6 sm:mx-12"></div>
+
+            <!-- SCHEDULE & VENUE -->
+            <section class="px-4 sm:px-10 py-8 text-center reveal-section relative z-20">
+                <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1">Schedule &amp; Venue</p>
+                <h2 class="text-lg sm:text-2xl text-brown-900 font-medium mb-6">กำหนดการและสถานที่จัดงาน</h2>
+
+                <div class="bg-cream-100/95 border border-cream-300 rounded-2xl p-5 max-w-sm mx-auto mb-5 shadow-xs">
+                    <p class="font-serifEn text-xs uppercase tracking-[0.25em] text-brown-600 mb-1">Thursday</p>
+                    <p class="text-xl sm:text-2xl font-medium text-brown-900">14 มกราคม 2027</p>
+                    <p class="font-serifEn text-xs sm:text-sm text-brown-600 mt-1">14 January 2027</p>
+                    <div class="my-4 border-t border-cream-300"></div>
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-brown-800 text-cream-100 text-xs mb-2">เวลา 10.00 น.</span>
+                    <h3 class="text-base sm:text-lg font-medium text-brown-900">พิธียกน้ำชา</h3>
+                    <p class="font-serifEn italic text-xs sm:text-sm text-brown-600 mt-0.5">Tea Ceremony</p>
+                    <div class="my-4 border-t border-cream-300"></div>
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-brown-800 text-cream-100 text-xs mb-2">เวลา 11.30 น.</span>
+                    <h3 class="text-base sm:text-lg font-medium text-brown-900">ร่วมรับประทานอาหาร</h3>
+                    <p class="font-serifEn italic text-xs sm:text-sm text-brown-600 mt-0.5">Lunch Reception</p>
+                </div>
+
+                <div class="bg-cream-100/95 border border-cream-300 rounded-2xl p-5 max-w-sm mx-auto shadow-xs">
+                    <p class="text-xs uppercase tracking-[0.2em] text-brown-600 mb-1">Venue / สถานที่จัดงาน</p>
+                    <h3 class="text-lg sm:text-xl font-medium text-brown-900 mb-1">Oyard</h3>
+                    <p class="text-xs text-brown-600 font-light mb-4">Phutthamonthon Sai 1 Rd, Phasi Charoen, Bangkok</p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                        <a href="https://maps.app.goo.gl/WrCAeY7AQM3K3QX96" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brown-800 text-cream-100 text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-md">
+                            <span>เปิดแผนที่ Google Maps</span>
+                        </a>
+                        <button type="button" onclick="downloadCalendarEvent()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-cream-50 text-brown-800 border border-brown-800/30 text-xs sm:text-sm px-4 py-2.5 rounded-full">
+                            <span>บันทึกลงปฏิทิน</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="border-t border-cream-200 mx-6 sm:mx-12"></div>
+
+            <!-- DRESS CODE -->
+            <section class="px-4 sm:px-10 py-8 text-center reveal-section relative z-20">
+                <h2 class="text-lg sm:text-2xl text-brown-900 font-medium mb-5">Dress Code</h2>
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 max-w-sm mx-auto">
+                    <div class="flex flex-col items-center gap-1.5"><div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full shadow-sm border border-brown-800/15" style="background-color: #f2d8a7;"></div></div>
+                    <div class="flex flex-col items-center gap-1.5"><div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full shadow-sm border border-brown-800/15" style="background-color: #f1c9af;"></div></div>
+                    <div class="flex flex-col items-center gap-1.5"><div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full shadow-sm border border-brown-800/15" style="background-color: #F4D5D9;"></div></div>
+                    <div class="flex flex-col items-center gap-1.5"><div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full shadow-sm border border-brown-800/15" style="background-color: #E3D9EE;"></div></div>
+                    <div class="flex flex-col items-center gap-1.5"><div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full shadow-sm border border-brown-800/15" style="background-color: #b3c3d3;"></div></div>
+
+                </div>
+            </section>
+
+            <div class="border-t border-cream-200 mx-6 sm:mx-12"></div>
+
+            <!-- RSVP FORM -->
+            <section class="px-4 sm:px-10 pt-8 pb-12 reveal-section relative z-20">
+                <div class="text-center mb-6">
+                    <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1">R . S . V . P</p>
+                    <h2 class="text-lg sm:text-2xl text-brown-900 font-medium mb-2">ตอบรับการเข้าร่วมงาน</h2>
+                    <p class="text-xs text-brown-600 font-light px-2">เนื่องจากสถานที่จัดงานมีจำนวนที่นั่งจำกัด <br> ทางเราขอแจ้งยืนยันสิทธิ์ <br> สำหรับผู้ติดตามให้ทราบอีกครั้งในภายหลัง <br> ขออภัยในความไม่สะดวก</p>
+                </div>
+
+                <div id="rsvp-form-container" class="max-w-sm mx-auto bg-cream-100/95 border border-cream-300 rounded-2xl p-5 sm:p-6 shadow-xs">
+                    <form id="rsvp-form" onsubmit="handleRsvpSubmit(event)" class="space-y-4">
+                        <div>
+                            <label for="guest-name" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">ชื่อ - นามสกุล (หรือชื่อเรียกที่เราทราบ) <span class="text-red-700">*</span>
+</label>
+                            <input type="text" id="guest-name" name="name" required placeholder="เช่น คุณกานต์ ใจดี" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 text-xs sm:text-sm focus:outline-none focus:border-brown-800">
+                        </div>
+                        <div>
+                            <label for="guest-count" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">จำนวนผู้เข้าร่วมงาน <span class="text-red-700">*</span>
+ </label>
+                            <select id="guest-count" name="guestCount" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 text-xs sm:text-sm focus:outline-none focus:border-brown-800">
+                                <option value="1">1 ท่าน</option>
+                                <option value="2">2 ท่าน</option>
+                                <option value="3">3 ท่าน</option>
+                            </select>
+                        </div>
+
+			<!-- เพิ่มส่วนเลือกฝ่าย (ฝั่งเจ้าบ่าว / เจ้าสาว) ตรงนี้ -->
+			<div>
+    			<label for="guest-side" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">
+        			ท่านเป็นแขกฝั่งไหน <span class="text-red-700">*</span>
+   			 </label>
+   			 <select id="guest-side"
+      			      name="guestSide"
+         			   class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 text-xs sm:text-sm focus:outline-none focus:border-brown-800">
+       			 <option value="แขกเจ้าบ่าว">แขกฝั่งเจ้าบ่าว</option>
+       			 <option value="แขกเจ้าสาว">แขกฝั่งเจ้าสาว</option>
+  			  </select>
+			</div>
+
+                        <div>
+                            <label for="guest-note" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">คำอวยพรถึงบ่าวสาว</label>
+                            <textarea id="guest-note" name="message" rows="2" placeholder="เขียนคำอวยพร..." class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 text-xs sm:text-sm focus:outline-none focus:border-brown-800 resize-none"></textarea>
+                        </div>
+                        <button type="submit" id="rsvp-submit-btn" class="w-full bg-brown-800 text-cream-100 text-xs sm:text-sm py-3 rounded-full shadow-md transition-all">
+                            <span id="rsvp-submit-text">ส่งข้อมูลตอบรับ</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div id="rsvp-success-card" class="hidden max-w-sm mx-auto bg-cream-100/95 border border-brown-800/20 rounded-2xl p-6 text-center">
+                    <h3 class="text-base sm:text-lg font-medium text-brown-900 mb-2">ขอบคุณสำหรับการตอบรับครับ</h3>
+                    <p id="rsvp-summary-text" class="text-xs sm:text-sm text-brown-700 font-light mb-4">บันทึกข้อมูลเรียบร้อยแล้ว</p>
+                    <button type="button" onclick="resetRsvpForm()" class="text-xs text-brown-600 underline">ส่งข้อมูลเพิ่ม</button>
+                </div>
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="bg-brown-900 text-cream-200 px-4 py-8 text-center relative z-20">
+                <p class="font-serifEn text-xl text-cream-100 tracking-wide mb-1">Boom &amp; Proud</p>
+                <p class="font-serifEn text-[10px] uppercase tracking-[0.25em] text-cream-400 mb-2">14 January 2027 • Oyard</p>
+                <p class="text-[11px] text-cream-300/70 font-light">ด้วยรักและขอบคุณที่ร่วมเป็นส่วนหนึ่งในวันสำคัญของเรา</p>
+            </footer>
+
+        </div>
+    </main>
+
+    <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-brown-900 text-cream-100 text-xs px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">แจ้งเตือน</div>
+
+    <script>
+        let isEnvelopeOpened = false;
+        let showerInterval = null;
+
+function createFallingFloral() {
+            const container = document.getElementById('petal-shower-container');
+            if (!container) return;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'falling-floral-item';
+
+            const inner = document.createElement('div');
+            inner.className = 'falling-floral-inner';
+
+            const startLeft = Math.random() * 100;
+            const fallDuration = 4.8 + Math.random() * 3.8;
+            const swayDuration = 2.2 + Math.random() * 2.0;
+            const swayAmt = (18 + Math.random() * 35) + 'px';
+            const rotStart = Math.floor(Math.random() * 360);
+            const rotEnd = rotStart + (Math.random() > 0.5 ? 240 : -240);
+
+            wrapper.style.left = startLeft + 'vw';
+            wrapper.style.animationDuration = fallDuration + 's';
+
+            inner.style.setProperty('--sway-amt', swayAmt);
+            inner.style.setProperty('--rot-start', rotStart);
+            inner.style.setProperty('--rot-end', rotEnd);
+            inner.style.animationDuration = swayDuration + 's';
+
+            // สุ่มประเภทของสิ่งที่โปรย: ดอกยิปโซ, กลีบดอกไม้พาสเทล, และใบไม้
+            const typeRoll = Math.random();
+            if (typeRoll < 0.45) {
+                // ดอกยิปโซขาวครีม (ทรงดอกไม้ 5 กลีบเล็กน่ารัก)
+                const size = 16 + Math.random() * 6;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="5.5" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="18" cy="10" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="15.8" cy="17" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="8.2" cy="17" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="6" cy="10" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="12" cy="12" r="2" fill="#D4AF37" opacity="0.8"/>
+                    </svg>`;
+            } else if (typeRoll < 0.8) {
+                // กลีบดอกไม้พาสเทลอ่อน
+                const pastelColors = ['#F4D5D9', '#F6E8C8', '#E3D9EE', '#EDE4D3', '#FFFFFF'];
+                const color = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+                const size = 12 + Math.random() * 6;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 2 C15 6, 17 13, 10 18 C3 13, 5 6, 10 2 Z" fill="${color}" stroke="#D4C3A3" stroke-width="0.5" opacity="0.9"/>
+                    </svg>`;
+            } else {
+                // ใบไม้สีเขียวหม่น (Sage leaf)
+                const size = 14 + Math.random() * 6;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size + 4}" viewBox="0 0 20 24" fill="none">
+                        <path d="M10 2 C14 8, 14 16, 10 22 C6 16, 6 8, 10 2 Z" fill="#9BA88D" opacity="0.85"/>
+                    </svg>`;
+            }
+
+            wrapper.appendChild(inner);
+            container.appendChild(wrapper);
+
+            setTimeout(function () {
+                if (wrapper.parentNode) {
+                    wrapper.parentNode.removeChild(wrapper);
+                }
+            }, (fallDuration + 0.3) * 1000);
+        }
+
+        function triggerFloralShower(durationMs = 6500) {
+            if (showerInterval) clearInterval(showerInterval);
+            for (let i = 0; i < 12; i++) setTimeout(createFallingFloral, i * 110);
+            showerInterval = setInterval(createFallingFloral, 250);
+            setTimeout(() => { clearInterval(showerInterval); showerInterval = null; }, durationMs);
+        }
+
+        function clearFloralShower() {
+            if (showerInterval) { clearInterval(showerInterval); showerInterval = null; }
+            const container = document.getElementById('petal-shower-container');
+            if (container) container.innerHTML = '';
+        }
+
+        function openEnvelope() {
+            if (isEnvelopeOpened) return;
+            isEnvelopeOpened = true;
+            document.getElementById('envelope-box').classList.add('is-open');
+            setTimeout(() => triggerFloralShower(7000), 750);
+            setTimeout(() => {
+                document.getElementById('envelope-overlay').classList.add('fade-out');
+                const main = document.getElementById('main-ecard');
+                main.classList.remove('opacity-0');
+                main.classList.add('ecard-revealed');
+                triggerScrollReveal();
+                setTimeout(() => document.getElementById('envelope-overlay').style.display = 'none', 850);
+            }, 1150);
+        }
+
+        function replayEnvelope() {
+            isEnvelopeOpened = false;
+            clearFloralShower();
+            const overlay = document.getElementById('envelope-overlay');
+            document.getElementById('envelope-box').classList.remove('is-open');
+            overlay.style.display = 'flex';
+            overlay.classList.remove('fade-out');
+            document.getElementById('main-ecard').classList.add('opacity-0');
+            document.getElementById('main-ecard').classList.remove('ecard-revealed');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        const weddingDate = new Date('2027-01-14T11:30:00+07:00').getTime();
+        function updateCountdown() {
+            const distance = weddingDate - new Date().getTime();
+            if (distance <= 0) return;
+            document.getElementById('cd-days').textContent = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        function triggerScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('is-visible'); });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal-section').forEach(sec => observer.observe(sec));
+        }
+
+        function downloadCalendarEvent() {
+            const icsLines = ['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','DTSTART:20270114T043000Z','DTEND:20270114T070000Z','SUMMARY:งานแต่งงาน Boom & Proud','LOCATION:Oyard','END:VEVENT','END:VCALENDAR'].join('\r\n');
+            const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'Boom_Proud_Wedding.ics';
+            a.click(); URL.revokeObjectURL(url);
+            showToast('บันทึกไฟล์ปฏิทินเรียบร้อยแล้ว');
+        }
+
+	const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyVSm2OuQG5YYYZ-SAwfjZfgRtVCQzD_0dgkmPcTsBhCT_yB3F4LtxmVjBzjZfCzQA71A/exec';
+        
+        async function handleRsvpSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('guest-name').value.trim();
+            const guestCount = document.getElementById('guest-count').value;
+            
+            // 1. ดึงค่าฝ่ายที่แขกเลือกจากช่อง <select> (ที่เพิ่มเข้ามาใหม่)
+            const guestSide = document.getElementById('guest-side').value; 
+            
+            const message = document.getElementById('guest-note').value.trim();
+            if (!name) return;
+
+            const btn = document.getElementById('rsvp-submit-btn');
+            btn.disabled = true;
+            document.getElementById('rsvp-submit-text').textContent = 'กำลังบันทึกข้อมูล...';
+
+            try {
+                // 2. แนบ guestSide เข้าไปใน payload เพื่อส่งไปบันทึก
+                await fetch(GOOGLE_SCRIPT_URL, { 
+                    method: 'POST', 
+                    mode: 'no-cors', 
+                    body: JSON.stringify({ name, guestCount, guestSide, message }) 
+                });
+
+                // 3. ปรับข้อความสรุปผลให้แสดงฝั่งที่เลือกด้วย
+                document.getElementById('rsvp-summary-text').innerHTML = `ขอบพระคุณ คุณ <strong>${name}</strong> (${guestSide} / ${guestCount} ท่าน) </p> ที่ตอบรับเข้าร่วมงาน`;
+                
+                document.getElementById('rsvp-form-container').classList.add('hidden');
+                document.getElementById('rsvp-success-card').classList.remove('hidden');
+                triggerFloralShower(4000);
+                showToast('ส่งข้อมูลตอบรับเรียบร้อยแล้ว');
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
+            } finally {
+                btn.disabled = false;
+                document.getElementById('rsvp-submit-text').textContent = 'ส่งข้อมูลตอบรับ';
+            }
+        }
+
+        function resetRsvpForm() {
+            document.getElementById('rsvp-form').reset();
+            document.getElementById('rsvp-success-card').classList.add('hidden');
+            document.getElementById('rsvp-form-container').classList.remove('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast-message');
+            t.textContent = msg; t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 3000);
+        }
+
+        function resetRsvpForm() {
+            document.getElementById('rsvp-form').reset();
+            document.getElementById('rsvp-success-card').classList.add('hidden');
+            document.getElementById('rsvp-form-container').classList.remove('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast-message');
+            t.textContent = msg; t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 3000);
+        }
+    </script>
+</body>
+</html>
