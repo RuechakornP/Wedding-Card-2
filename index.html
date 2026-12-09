@@ -795,7 +795,7 @@
                     body: JSON.stringify({ name, guestCount, guestSide, message }) 
                 });
 
-                document.getElementById('rsvp-summary-text').innerHTML = `ขอบพระคุณ คุณ <strong>${escapeHtml(name)}</strong> (${escapeHtml(guestSide)} / ${escapeHtml(guestCount)} ท่าน) ที่ตอบรับเข้าร่วมงาน`;
+                document.getElementById('rsvp-summary-text').innerHTML = `ขอบพระคุณ คุณ <strong>${escapeHtml(name)}</strong> (${escapeHtml(guestSide)} / ${escapeHtml(guestCount)} ท่าน) </p> ที่ตอบรับเข้าร่วมงาน`;
                 
                 document.getElementById('rsvp-form-container').classList.add('hidden');
                 document.getElementById('rsvp-success-card').classList.remove('hidden');
